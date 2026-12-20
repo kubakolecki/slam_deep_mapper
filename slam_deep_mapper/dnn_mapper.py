@@ -202,7 +202,8 @@ class DnnMapper(Node):
         else: #color image
             image_left_color = image_left
 
-        #TODO:add other DNN approaches for depth estimation
+        time_depthmap_start = time.perf_counter()
+
         #depth estimation using Metric3D:
         image_input_depth_detection = image_left_color[self.depth_estimation_roi_rows[0]:self.depth_estimation_roi_rows[1], self.depth_estimation_roi_cols[0]:self.depth_estimation_roi_cols[1], :]
         onnx_input, pad_info = prepare_onnx_input(image_input_depth_detection, ONNX_INPUT_SIZE)
@@ -213,8 +214,8 @@ class DnnMapper(Node):
         depth_map = np.zeros(image_left_color.shape[:2], dtype=depth_map_result.dtype)
         depth_map[self.depth_estimation_roi_rows[0]:self.depth_estimation_roi_rows[1], self.depth_estimation_roi_cols[0]:self.depth_estimation_roi_cols[1]] = depth_map_result
 
-        #TODO:add other approaches for depth estimation using DND here ...
-
+        time_depthmap_end = time.perf_counter()
+        self.get_logger().info(f"Depth map computation runtime: {time_depthmap_end - time_depthmap_start:.4f} seconds")
 
         if self.do_save_depth_maps:
             depth_map_file_name = 'depth_map_original_' + str(stereo_image_message.pose.header.stamp.sec) + '_' + str(stereo_image_message.pose.header.stamp.nanosec).zfill(9) + '.tif'
